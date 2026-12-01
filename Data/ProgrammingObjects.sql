@@ -42,19 +42,63 @@ create or alter procedure procScheduleGames
     @gameDate date,
     @gameTime time,
     @stadiumID int, 
-    @gameID int output
+    @gameID int output,
+    @message varchar(1000) output
 )
 as
 begin
-    declare @gameID int;
+    begin try
+     insert into Game (homeTeamID, awayTeamID, gameDate, gameTime, stadiumID)
+     values (@homeTeamID, @awayTeamID, @gameDate, @gameTime, @stadiumID);
 
-    insert into Game (homeTeamID, awayTeamID, gameDate, gameTime, stadiumID)
-    values (@homeTeamID, @awayTeamID, @gameDate, @gameTime, @stadiumID);
+     set @gameID = scope_identity();
+    end try
 
-    set @gameID = scope_identity();
+    begin catch
+        if error_message() like '%UQ[_]Game%'
+        begin
+            set @message = 'Game already scheduled for this time.';
+            set @gameID = -1;
+        end
+    end catch
 
 end;
 /*
-execute procScheduleGames @homeTeamID = 1, @awayTeamID = 2, @gameDate = '2026-11-14', @gameTime = '19:00', @stadiumID = 1, gameID = @gameID output;
+declare @gameID int, @message nvarchar(1000);
+execute procScheduleGames @homeTeamID = 1, @awayTeamID = 2, @gameDate = '2026-12-14', @gameStartTime = '19:00:00', @stadiumID = 1, @gameID = @gameID output, @message = @message output;
 print @gameID;
+print @message;
 */
+
+select * from Team;
+select * from Game;
+
+go
+
+--UpdateGameScores
+create or alter procedure procUpdateGameScores
+(
+    @gameID int, @homeTeamScore int, @awayTeamScore int
+
+)
+as
+begin
+    UPDATE Game
+    SET homeScore = @homeTeamScore, awayScore = @awayTeamScore
+    WHERE gameID = @gameID;
+end;
+
+go
+
+--Delete
+create or alter procedure procRemoveFavoriteTeam
+(
+    @appuser int, @gameID int
+)
+as
+begin
+delete from FavoriteTeam
+where appuserID = @appuser and gameID = @gameID; 
+end;
+
+go
