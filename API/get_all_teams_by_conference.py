@@ -7,7 +7,7 @@ def get_all_teams_by_conference(conference:str=None):
     cursor = connection.cursor(as_dict=True)  
 
     # Fetch all teams from the specified conference
-    cursor.execute("execute procGetAllTeamsByConference @conference = %s", (conference,))
+    cursor.execute("execute procGetAllTeamsInAConference @ConferenceName = %s", (conference,))
     teams = cursor.fetchall() # multiple rows returned (one row per team)
 
     # Close the cursor and connection
