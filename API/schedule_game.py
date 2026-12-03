@@ -1,18 +1,24 @@
 import pymssql
-
+from datetime import date
 from get_db_connection import get_db_connection
-
-def schedule_game(home_team_id: int, away_team_id: int, game_date: str,
-                  game_time: str, stadium_id: int):
+def schedule_game(home_team_id:int, away_team_id:int, game_date:date, game_start_time:str, stadium_id:int):
     connection = get_db_connection()
     cursor = connection.cursor(as_dict=True)
 
-    cursor.execute("execute procScheduleGames @homeTeamID = %s, @awayTeamID = %s, @gameDate = %s, @gameTime = %s, @stadiumID = %s, @gameID = @gameID output, @message = @message output; select @gameID as gameID, @message as message;",
-                   (home_team_id, away_team_id, game_date, game_time,
-                    stadium_id))
+    try:
+        #Schedule the game; the new GameID comes back through the output parameter
+        cursor.execute("""
+            declare @gameID int;
+            declare @message nvarchar(255);
+            execute procScheduleGame @homeTeamID = %s, @awayTeamID = %s, @gameDate = %s,
+                @gameStartTime = %s, @stadiumID = %s, @gameID = @gameID output, @message = @message output;
+            select @gameID as GameID, @message as Message;
+            """, (home_team_id, away_team_id, game_date, game_start_time, stadium_id))
+        result = cursor.fetchone() #single row returned
 
-    result = cursor.fetchone()  # Fetch the first row of the result set
-    connection.commit()  # Commit the transaction
-    cursor.close()
-    connection.close()
-    return{"gameID": result["gameID"], "message": result["message"]}
+        #Save the changes
+        connection.commit()
+    finally:
+        #Close the cursor and connection (runs even if the procedure raises an error)
+        cursor.close()
+        connection.close()

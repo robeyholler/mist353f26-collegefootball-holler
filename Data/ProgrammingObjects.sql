@@ -1,4 +1,4 @@
-go
+/*go
 
 create or alter procedure procGetAllTeamsInAConference
 (
@@ -11,7 +11,7 @@ begin
         on T.ConferenceID = C.ConferenceID
     where C.ConferenceName = @ConferenceName;
 end;
-
+*/
 --execute procGetAllTeamsInAConference @ConferenceName = 'Big 12';
 go
 
@@ -93,12 +93,11 @@ go
 --Delete
 create or alter procedure procRemoveFavoriteTeam
 (
-    @appuser int, @gameID int
+    @appuser int, @teamID int
 )
 as
 begin
-delete from FavoriteTeam
-where appuserID = @appuser and gameID = @gameID; 
+delete from AppUserTeam where appuserID = @appuser and teamID = @teamID;
 end;
 
 go
