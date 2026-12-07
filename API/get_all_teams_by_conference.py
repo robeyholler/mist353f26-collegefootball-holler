@@ -3,13 +3,13 @@ import pymssql
 from get_db_connection import get_db_connection
 
 def get_all_teams_by_conference(conference:str=None):
-    connection = get_db_connection()
-    cursor = connection.cursor(as_dict=True)  
-
     # Fetch all teams from the specified conference
+    connection = get_db_connection()
+    cursor = connection.cursor(as_dict=True)
+
     cursor.execute("execute procGetAllTeamsInAConference @ConferenceName = %s", (conference,))
     teams = cursor.fetchall() # multiple rows returned (one row per team)
-
+    
     # Close the cursor and connection
     cursor.close()
     connection.close()
