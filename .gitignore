@@ -1,3 +1,7 @@
+UI/UISkills
+Data/PopulatingTables
+.env
+
 # Specific files
 /Data/SQLExperiments.sql
 

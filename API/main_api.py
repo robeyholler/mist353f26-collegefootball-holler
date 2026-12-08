@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from get_all_teams_by_conference import get_all_teams_by_conference
 from schedule_game import schedule_game
 from remove_favorite_team import remove_favorite_team
@@ -11,6 +12,16 @@ from get_game_results import get_game_results
 from get_team_schedule import get_team_schedule
 
 app = FastAPI()
+
+# CORS: Cross-Origin Resource Sharing (CORS)
+# Allows the frontend (Vite dev server) to make requests to the backend (FastAPI server)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],  # the Vite dev server
+    allow_methods=["*"],                      # allow GET, POST operations
+    allow_headers=["*"],
+)
 
 @app.get("/get_all_teams_by_conference")
 def get_teams_by_conference_endpoint(conference: str = None):
